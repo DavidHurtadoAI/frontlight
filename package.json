@@ -1,8 +1,8 @@
 {
   "name": "frontlight",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "Brightness and warmth controls for the Frontlight E Ink Reader theme.",
+  "description": "Optional companion for the Frontlight E Ink Reader theme: its brightness and warmth in a panel.",
   "author": "David Hurtado",
   "license": "MIT",
   "type": "module",

@@ -1,51 +1,33 @@
 # Frontlight
 
-The light menu of an e-reader, inside [Obsidian](https://obsidian.md). Set the brightness and the warmth of the page in the [Frontlight E Ink Reader](https://github.com/DavidHurtadoAI/frontlight-e-ink-reader) theme.
-
 ![The light panel: turning the light on, more brightness, more warmth, dark mode and off again](screenshots/frontlight.gif)
 
-- **Brightness** in ten steps, from 0 to 100%.
-- **Warmth** in ten steps, from plain paper to amber.
-- **One button** to turn the light on and off.
-- **Light and dark mode.** Text stays easy to read at every step.
-- **Desktop, tablet and phone.** In English and Spanish.
+**An optional companion plugin for the [Frontlight E Ink Reader](https://github.com/DavidHurtadoAI/frontlight-e-ink-reader) theme.** It puts the brightness and the warmth of the theme in a small panel, one click away.
 
 > [!IMPORTANT]
-> The plugin works with the **Frontlight E Ink Reader** theme. With any other theme it changes nothing.
+> - **The theme does not need this plugin.** It has its own front light, brightness and warmth in Style Settings.
+> - **This plugin does need the theme**, version 0.4.0 or later. With any other theme it changes nothing.
 
-## Open the panel
+## The theme
 
-There are four ways:
+Frontlight E Ink Reader makes Obsidian look like an E Ink reader: gray paper, black ink and a front light you can warm up at night. [See the theme](https://github.com/DavidHurtadoAI/frontlight-e-ink-reader).
 
-- **Status bar:** click the sun at the bottom right. It also shows the current brightness.
-- **Ribbon:** click the sun on the left.
-- **Command palette:** run **Open the light panel**. Handy on a phone.
-- **Settings:** the same controls are in **Settings → Frontlight**.
+![The Frontlight E Ink Reader theme, light and dark modes side by side](https://raw.githubusercontent.com/DavidHurtadoAI/frontlight-e-ink-reader/main/screenshots/cover.png)
 
-| Light mode | Dark mode |
-| --- | --- |
-| ![The light panel in light mode, with the sun icon in the status bar](screenshots/panel-light.png) | ![The light panel in dark mode](screenshots/panel-dark.png) |
+![The same page with the light off and at full brightness, from no warmth to amber](https://raw.githubusercontent.com/DavidHurtadoAI/frontlight-e-ink-reader/main/screenshots/front-light-strips.png)
 
-Use the − and + buttons, or click and drag on the bars. From the keyboard, the arrow keys move a bar, and Esc closes the panel.
+## What the plugin adds
 
-On a phone, the panel comes down from the top:
+- **A light panel** with brightness and warmth, in ten steps each.
+- **One button** to turn the light on and off.
+- **Six commands** you can give a hotkey: open the panel, turn the light on or off, brighter, dimmer, warmer and cooler.
+- **Desktop, tablet and phone.** In English and Spanish.
 
-<img src="screenshots/phone.png" width="280" alt="The light panel on a phone">
-
-## Commands
-
-You can give each one a hotkey in **Settings → Hotkeys**: open the light panel, turn the light on or off, brighter, dimmer, warmer and cooler.
-
-## Settings
-
-![The settings of the plugin](screenshots/settings.png)
-
-- **Front light:** the same controls as the panel.
-- **Show in the status bar:** turn it off if you don't want the button there.
+Open the panel from the sun in the **status bar**, the sun in the **ribbon** or the **command palette**. The same controls are in **Settings → Frontlight**, where you can also hide the status bar button.
 
 ## Install
 
-You need Obsidian 1.13 or later and the [Frontlight E Ink Reader](https://community.obsidian.md/themes/frontlight-e-ink-reader) theme.
+You need Obsidian 1.13 or later and the [Frontlight E Ink Reader](https://community.obsidian.md/themes/frontlight-e-ink-reader) theme, version 0.4.0 or later.
 
 1. Download `main.js`, `manifest.json` and `styles.css` from the [latest release](https://github.com/DavidHurtadoAI/frontlight/releases/latest).
 2. Put the three files in a folder called `frontlight`, inside `.obsidian/plugins/` in your vault.
@@ -55,7 +37,8 @@ You need Obsidian 1.13 or later and the [Frontlight E Ink Reader](https://commun
 
 - **It does not touch your screen.** It changes the colors of Obsidian, not the brightness of the display.
 - **Each device keeps its own light**, even if you sync your settings.
-- **It takes over from Style Settings.** The theme has its own lights: Soft, Warm and Amber. Once you use the panel, those three have no effect. White still works, as the color of the paper under the light.
+- **The panel shows the light you have.** If you chose Soft in the theme, it opens with warmth 3.
+- **The last one you moved wins.** When you use the panel, it sets the whole light, and nothing in Style Settings adds to it. When you change Front light, Brightness or Warmth in Style Settings, the theme takes over again.
 - **If you turn the plugin off**, the theme goes back to the light you chose in Style Settings.
 
 ## Is it safe?
@@ -75,7 +58,7 @@ npm ci
 npm run check
 ```
 
-`npm run check` runs the linters, the type check and the tests, and builds `main.js`. The colors are calculated in `src/light.ts`.
+`npm run check` runs the linters, the type check and the tests, and builds `main.js`. The colors are calculated by the theme: the plugin only sets its brightness and its warmth.
 
 ## License
 
