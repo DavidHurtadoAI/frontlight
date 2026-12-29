@@ -1,17 +1,23 @@
 import { debounce, Plugin, setIcon, setTooltip } from 'obsidian';
-import { changeLight, GRAYS, lit, normalizeLight, type Light } from './light';
+import { changeLight, lightOfTheme, normalizeLight, sameLight, STEPS, type Light, type ThemeLight } from './light';
 import { LightPanel } from './panel';
 import { FrontlightSettings } from './settings';
 import { text } from './text';
 
 const STORE = 'frontlight-light';
+// The theme goes from 0 to 100 in brightness and from 0 to 10 in warmth.
+const BRIGHTNESS = '--fl-brightness';
+const WARMTH = '--fl-warmth';
 
 export default class FrontlightPlugin extends Plugin {
   settings = { statusBar: true };
   light: Light = normalizeLight(null);
   themeActive = false;
-  /** Until the light is used for the first time, the theme keeps its own look. */
-  private used = false;
+  /** False while the sliders of the theme are in charge and the panel only shows them. */
+  private inCharge = false;
+  private theme: ThemeLight | null = null;
+  /** The sliders of the theme the last time that everything was loaded. */
+  private settled: ThemeLight | null = null;
   private listeners = new Map<() => void, Document>();
   private status!: HTMLElement;
 
@@ -20,7 +26,7 @@ export default class FrontlightPlugin extends Plugin {
     const data = (await this.loadData()) as Partial<typeof this.settings> | null;
     this.settings.statusBar = data?.statusBar !== false;
     const saved: unknown = this.app.loadLocalStorage(STORE);
-    this.used = Boolean(saved);
+    this.inCharge = Boolean(saved);
     this.light = normalizeLight(saved);
 
     const panel = new LightPanel(this);
@@ -44,21 +50,21 @@ export default class FrontlightPlugin extends Plugin {
     command('warmer', t.warmer, () => this.change({ warmth: this.light.warmth + 1 }));
     command('cooler', t.cooler, () => this.change({ warmth: this.light.warmth - 1 }));
 
-    // Light and dark mode, another theme or another paper: the grays change.
-    this.registerEvent(this.app.workspace.on('css-change', () => this.apply()));
+    this.registerEvent(this.app.workspace.on('css-change', () => { this.readTheme(); this.settle(); }));
     this.registerEvent(this.app.workspace.on('window-open', () => this.apply()));
-    this.app.workspace.onLayoutReady(() => this.apply());
-    this.apply();
+    this.app.workspace.onLayoutReady(() => { this.readTheme(); this.settle(); });
+    this.readTheme();
   }
 
   onunload(): void {
-    for (const doc of this.documents()) paint(doc.body, null, this.light);
+    this.settle.cancel();
+    for (const doc of this.documents()) paint(doc.body, null);
     this.tellOthers();
   }
 
   change(change: Partial<Light>): void {
     this.light = changeLight(this.light, change);
-    this.used = true;
+    this.inCharge = true;
     this.app.saveLocalStorage(STORE, this.light);
     this.apply();
     this.tellOthers();
@@ -74,19 +80,38 @@ export default class FrontlightPlugin extends Plugin {
     this.status.toggle(this.settings.statusBar);
     this.status.empty();
     setIcon(this.status.createSpan({ cls: 'status-bar-item-icon' }), 'sun-medium');
-    if (on) this.status.createSpan({ cls: 'status-bar-item-segment', text: `${brightness * 10}%` });
-    setTooltip(this.status, `${t.light}: ${on ? `${brightness * 10}%, ${t.warmth.toLowerCase()} ${warmth}` : t.off.toLowerCase()}`, { placement: 'top' });
+    if (on && this.themeActive) this.status.createSpan({ cls: 'status-bar-item-segment', text: `${brightness * STEPS}%` });
+    setTooltip(this.status, `${t.light}: ${on ? `${brightness * STEPS}%, ${t.warmth.toLowerCase()} ${warmth}` : t.off.toLowerCase()}`, { placement: 'top' });
   }
 
   private apply(): void {
-    for (const doc of this.documents()) {
-      const grays = themeGrays(doc.body);
-      if (doc === document) this.themeActive = grays !== null;
-      paint(doc.body, this.used ? grays : null, this.light);
-    }
+    const { on, brightness, warmth } = this.light;
+    const light = on ? { brightness, warmth } : { brightness: 0, warmth: 0 };
+    for (const doc of this.documents()) paint(doc.body, this.theme && this.inCharge ? light : null);
     this.drawStatus();
     for (const listener of this.listeners.keys()) listener();
   }
+
+  private readTheme(): void {
+    this.theme = themeLight(document.body);
+    this.themeActive = this.theme !== null;
+    if (this.theme && !this.inCharge) this.light = lightOfTheme(this.theme, this.light);
+    this.apply();
+  }
+
+  /**
+   * Whoever moved last wins: when a slider of the theme moves, the panel lets go.
+   * Style Settings writes its values a moment after a theme loads, so this waits.
+   */
+  private settle = debounce(() => {
+    if (!this.theme) return;
+    const moved = this.settled !== null && !sameLight(this.settled, this.theme);
+    this.settled = this.theme;
+    if (!moved || !this.inCharge) return;
+    this.inCharge = false;
+    this.app.saveLocalStorage(STORE, null);
+    this.readTheme();
+  }, 500, true);
 
   /** The graph and other canvases read the colors again when they hear this. */
   private tellOthers = debounce(() => this.app.workspace.trigger('css-change'), 300, true);
@@ -99,19 +124,16 @@ export default class FrontlightPlugin extends Plugin {
   }
 }
 
-/** The grays of the paper without any light, or null when another theme is active. */
-function themeGrays(body: HTMLElement): string[] | null {
-  const probe = body.createDiv({ cls: body.hasClass('theme-dark') ? 'theme-dark' : 'theme-light' });
-  probe.toggleClass('fl-light-white', body.hasClass('fl-light-white'));
-  const style = getComputedStyle(probe);
-  const grays = GRAYS.map(name => style.getPropertyValue(`--fl-${name}`).trim());
-  probe.remove();
-  return grays.every(gray => /^#[0-9a-f]{6}$/i.test(gray)) ? grays : null;
+/** The sliders of the theme, without what this plugin wrote over them. Null with any other theme. */
+function themeLight(body: HTMLElement): ThemeLight | null {
+  const before = [body.style.getPropertyValue(BRIGHTNESS), body.style.getPropertyValue(WARMTH)];
+  paint(body, null);
+  const style = getComputedStyle(body);
+  const [brightness, warmth] = [BRIGHTNESS, WARMTH].map(name => parseFloat(style.getPropertyValue(name)));
+  body.setCssProps({ [BRIGHTNESS]: before[0], [WARMTH]: before[1] });
+  return Number.isNaN(brightness) || Number.isNaN(warmth) ? null : { brightness: brightness / STEPS, warmth };
 }
 
-function paint(body: HTMLElement, grays: string[] | null, light: Light): void {
-  const props: Record<string, string> = {};
-  GRAYS.forEach((name, i) => { props[`--fl-${name}`] = grays ? `rgb(${lit(grays[i], light).join(', ')})` : ''; });
-  props['--fl-ink-rgb'] = grays ? lit(grays[GRAYS.length - 1], light).join(', ') : '';
-  body.setCssProps(props);
+function paint(body: HTMLElement, light: ThemeLight | null): void {
+  body.setCssProps({ [BRIGHTNESS]: light ? String(light.brightness * STEPS) : '', [WARMTH]: light ? String(light.warmth) : '' });
 }
