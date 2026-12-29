@@ -17,7 +17,7 @@ export function changeLight(light: Light, change: Partial<Light>): Light {
   return change.on && next.brightness + next.warmth === 0 ? { ...FACTORY, on: true } : next;
 }
 
-/** The light as the theme has it. With both sliders at zero, it is off and the panel keeps its last values. */
+/** The light as the theme has it. With everything at zero, it is off and the panel keeps its last values. */
 export function lightOfTheme(theme: ThemeLight, last: Light): Light {
   return theme.brightness + theme.warmth === 0 ? { ...last, on: false } : normalizeLight({ on: true, ...theme });
 }

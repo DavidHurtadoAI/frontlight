@@ -19,7 +19,8 @@ test('the button keeps the values, and never turns on a light at zero', () => {
   assert.deepEqual(changeLight({ on: false, brightness: 0, warmth: 0 }, { on: true }), { ...FACTORY, on: true });
 });
 
-test('the panel shows the sliders of the theme', () => {
+test('the panel shows the light of the theme, in whole steps', () => {
   assert.deepEqual(lightOfTheme({ brightness: 3, warmth: 0 }, FACTORY), { on: true, brightness: 3, warmth: 0 });
+  assert.deepEqual(lightOfTheme({ brightness: 0, warmth: 5.6 }, FACTORY), { on: true, brightness: 0, warmth: 6 });
   assert.deepEqual(lightOfTheme({ brightness: 0, warmth: 0 }, { on: true, brightness: 8, warmth: 2 }), { on: false, brightness: 8, warmth: 2 });
 });

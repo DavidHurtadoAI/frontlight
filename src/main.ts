@@ -8,15 +8,18 @@ const STORE = 'frontlight-light';
 // The theme goes from 0 to 100 in brightness and from 0 to 10 in warmth.
 const BRIGHTNESS = '--fl-brightness';
 const WARMTH = '--fl-warmth';
+// The warmth of the light chosen in the theme: Soft, Warm or Amber. The slider adds to it.
+const START = '--fl-start';
+const NAMES = [BRIGHTNESS, WARMTH, START];
 
 export default class FrontlightPlugin extends Plugin {
   settings = { statusBar: true };
   light: Light = normalizeLight(null);
   themeActive = false;
-  /** False while the sliders of the theme are in charge and the panel only shows them. */
+  /** False while the theme is in charge and the panel only shows them. */
   private inCharge = false;
   private theme: ThemeLight | null = null;
-  /** The sliders of the theme the last time that everything was loaded. */
+  /** The light of the theme the last time that everything was loaded. */
   private settled: ThemeLight | null = null;
   private listeners = new Map<() => void, Document>();
   private status!: HTMLElement;
@@ -50,13 +53,14 @@ export default class FrontlightPlugin extends Plugin {
     command('warmer', t.warmer, () => this.change({ warmth: this.light.warmth + 1 }));
     command('cooler', t.cooler, () => this.change({ warmth: this.light.warmth - 1 }));
 
-    this.registerEvent(this.app.workspace.on('css-change', () => { this.readTheme(); this.settle(); }));
+    this.registerEvent(this.app.workspace.on('css-change', () => this.readSoon()));
     this.registerEvent(this.app.workspace.on('window-open', () => this.apply()));
-    this.app.workspace.onLayoutReady(() => { this.readTheme(); this.settle(); });
+    this.app.workspace.onLayoutReady(() => this.readSoon());
     this.readTheme();
   }
 
   onunload(): void {
+    this.readSoon.cancel();
     this.settle.cancel();
     for (const doc of this.documents()) paint(doc.body, null);
     this.tellOthers();
@@ -92,6 +96,9 @@ export default class FrontlightPlugin extends Plugin {
     for (const listener of this.listeners.keys()) listener();
   }
 
+  /** Style Settings takes the classes of the theme off and on again around this event, so this lets it finish. */
+  private readSoon = debounce(() => { this.readTheme(); this.settle(); }, 50, true);
+
   private readTheme(): void {
     this.theme = themeLight(document.body);
     this.themeActive = this.theme !== null;
@@ -100,7 +107,7 @@ export default class FrontlightPlugin extends Plugin {
   }
 
   /**
-   * Whoever moved last wins: when a slider of the theme moves, the panel lets go.
+   * Whoever moved last wins: when the light of the theme changes, the panel lets go.
    * Style Settings writes its values a moment after a theme loads, so this waits.
    */
   private settle = debounce(() => {
@@ -124,16 +131,21 @@ export default class FrontlightPlugin extends Plugin {
   }
 }
 
-/** The sliders of the theme, without what this plugin wrote over them. Null with any other theme. */
+/** The light of the theme, without what this plugin wrote over it. Null with any other theme. */
 function themeLight(body: HTMLElement): ThemeLight | null {
-  const before = [body.style.getPropertyValue(BRIGHTNESS), body.style.getPropertyValue(WARMTH)];
+  const before = NAMES.map(name => [name, body.style.getPropertyValue(name)] as const);
   paint(body, null);
   const style = getComputedStyle(body);
-  const [brightness, warmth] = [BRIGHTNESS, WARMTH].map(name => parseFloat(style.getPropertyValue(name)));
-  body.setCssProps({ [BRIGHTNESS]: before[0], [WARMTH]: before[1] });
-  return Number.isNaN(brightness) || Number.isNaN(warmth) ? null : { brightness: brightness / STEPS, warmth };
+  const [brightness, warmth, start] = NAMES.map(name => parseFloat(style.getPropertyValue(name)));
+  body.setCssProps(Object.fromEntries(before));
+  return Number.isNaN(brightness + warmth + start) ? null : { brightness: brightness / STEPS, warmth: Math.min(STEPS, start + warmth) };
 }
 
+/** The panel sets the whole light, so nothing is added to its warmth. */
 function paint(body: HTMLElement, light: ThemeLight | null): void {
-  body.setCssProps({ [BRIGHTNESS]: light ? String(light.brightness * STEPS) : '', [WARMTH]: light ? String(light.warmth) : '' });
+  body.setCssProps({
+    [BRIGHTNESS]: light ? String(light.brightness * STEPS) : '',
+    [WARMTH]: light ? String(light.warmth) : '',
+    [START]: light ? '0' : '',
+  });
 }

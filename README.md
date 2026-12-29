@@ -5,7 +5,7 @@
 **An optional companion plugin for the [Frontlight E Ink Reader](https://github.com/DavidHurtadoAI/frontlight-e-ink-reader) theme.** It puts the brightness and the warmth of the theme in a small panel, one click away.
 
 > [!IMPORTANT]
-> - **The theme does not need this plugin.** It has the same two controls in Style Settings.
+> - **The theme does not need this plugin.** It has its own front light, brightness and warmth in Style Settings.
 > - **This plugin does need the theme**, version 0.4.0 or later. With any other theme it changes nothing.
 
 ## The theme
@@ -37,7 +37,8 @@ You need Obsidian 1.13 or later and the [Frontlight E Ink Reader](https://commun
 
 - **It does not touch your screen.** It changes the colors of Obsidian, not the brightness of the display.
 - **Each device keeps its own light**, even if you sync your settings.
-- **It moves the theme's own two controls.** If you also use the sliders in Style Settings, the last one you moved wins.
+- **The panel shows the light you have.** If you chose Soft in the theme, it opens with warmth 3.
+- **The last one you moved wins.** When you use the panel, it sets the whole light, and nothing in Style Settings adds to it. When you change Front light, Brightness or Warmth in Style Settings, the theme takes over again.
 - **If you turn the plugin off**, the theme goes back to the light you chose in Style Settings.
 
 ## Is it safe?
