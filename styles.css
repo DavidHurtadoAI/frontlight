@@ -1,0 +1,141 @@
+.frontlight-controls {
+  width: 100%;
+  font-size: var(--font-ui-medium);
+  color: var(--text-normal);
+}
+
+.frontlight-name {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.frontlight-warning {
+  margin-bottom: var(--size-4-4);
+  font-size: var(--font-ui-small);
+  color: var(--text-muted);
+}
+
+.frontlight-head {
+  display: flex;
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+}
+
+.frontlight-row {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-3);
+  margin: var(--size-4-2) 0 var(--size-4-5);
+}
+
+.frontlight-controls button.frontlight-step {
+  flex: none;
+  position: relative;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1.5px solid var(--text-normal);
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-normal);
+}
+
+.frontlight-controls button.frontlight-step:disabled {
+  opacity: 0.35;
+}
+
+.frontlight-bar {
+  position: relative;
+  display: flex;
+  flex: 1;
+  gap: 1px;
+  height: 36px;
+  padding: 13px 0;
+  touch-action: none;
+  cursor: var(--cursor);
+}
+
+.frontlight-cell {
+  flex: 1;
+  border: 1px solid var(--text-normal);
+}
+
+.frontlight-cell.is-on {
+  background: var(--text-normal);
+}
+
+/* With the light off, the bars keep their place but do not look lit. */
+.frontlight-controls.is-off .frontlight-cell.is-on {
+  background: var(--text-faint);
+}
+
+.frontlight-controls button.frontlight-power {
+  width: 100%;
+  height: 40px;
+  border: 1px solid var(--text-normal);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-normal);
+}
+
+@media (hover: hover) {
+  .frontlight-controls button.frontlight-step:not(:disabled):hover,
+  .frontlight-controls button.frontlight-power:hover {
+    background: var(--background-modifier-hover);
+  }
+}
+
+.frontlight-bar:focus-visible,
+.frontlight-controls button:focus-visible {
+  outline: 2px solid var(--text-normal);
+  outline-offset: 2px;
+}
+
+.frontlight-panel {
+  position: fixed;
+  z-index: var(--layer-popover);
+  width: 320px;
+  max-width: calc(100vw - 16px);
+  padding: var(--size-4-4);
+  border: 1px solid var(--text-normal);
+  outline: none;
+  background: var(--background-primary);
+}
+
+/* On a phone it comes down from the top, like the menu of a reader. */
+.frontlight-panel.is-sheet {
+  inset: 0 0 auto;
+  width: auto;
+  max-width: none;
+  padding: calc(var(--safe-area-inset-top, 0px) + var(--size-4-4)) var(--size-4-5) var(--size-4-5);
+  border-width: 0 0 2px;
+}
+
+.frontlight-panel.is-sheet .frontlight-step {
+  width: 44px;
+  height: 44px;
+}
+
+.frontlight-panel.is-sheet .frontlight-bar {
+  height: 44px;
+  padding: 17px 0;
+}
+
+.frontlight-status {
+  gap: var(--size-2-2);
+}
+
+.frontlight-setting {
+  display: block;
+}
+
+.frontlight-setting .setting-item-control {
+  max-width: 420px;
+  margin-top: var(--size-4-4);
+}
