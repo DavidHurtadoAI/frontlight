@@ -1,7 +1,7 @@
 {
   "id": "frontlight",
   "name": "Frontlight",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "minAppVersion": "1.13.0",
   "description": "Optional companion for the Frontlight E Ink Reader theme: its brightness and warmth in a panel, one click away.",
   "author": "David Hurtado",

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+- Removed a style that the Obsidian review marked as only partially supported. Nothing changes on screen.
+
 ## 0.2.0
 
 - The panel now uses the brightness and warmth that the theme itself has since version 0.4.0, and opens with the light you chose there. If you use both the panel and Style Settings, the last one you moved wins.
