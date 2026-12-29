@@ -1,0 +1,9 @@
+{
+  "id": "frontlight",
+  "name": "Frontlight",
+  "version": "0.1.0",
+  "minAppVersion": "1.13.0",
+  "description": "Brightness and warmth controls for the Frontlight E Ink Reader theme, like the light menu of an e-reader.",
+  "author": "David Hurtado",
+  "isDesktopOnly": false
+}

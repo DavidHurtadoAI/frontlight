@@ -1,0 +1,24 @@
+{
+  "name": "frontlight",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Brightness and warmth controls for the Frontlight E Ink Reader theme.",
+  "author": "David Hurtado",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/main.ts --bundle --platform=browser --format=cjs --target=es2020 --external:obsidian --minify --outfile=main.js",
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test tests/light.test.mjs",
+    "lint": "eslint src --max-warnings 0 && stylelint styles.css",
+    "check": "npm run lint && npm run typecheck && npm test && npm run build"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.10",
+    "eslint": "9.39.5",
+    "eslint-plugin-obsidianmd": "0.4.2",
+    "obsidian": "1.13.1",
+    "stylelint": "17.15.0",
+    "typescript": "5.9.3"
+  }
+}
